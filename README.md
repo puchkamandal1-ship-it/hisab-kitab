@@ -11,7 +11,7 @@ Reel wala hisaab apne-aap: bill ₹367, grahak ne ₹500 diye → **₹133 wapas
   - Discount, Cash / UPI / Udhari ka tareeka
   - "Kitne diye?" likhne par wapas dena hai (cash return) bada-bada dikhta hai
   - Bill par **WhatsApp** se bill text bhejo, ya copy karo
-  - UPI ID setting me daali ho to bill se **UPI app kholkar paisa maango**
+  - UPI ID setting me daali ho to udhari bill aur grahak screen par **asli QR code** banta hai (qr_flutter, offline) — grahak scan karke paisa dega; Setting me aam QR bhi dikhta hai
 - 📦 **Stock** — har saaman ka kharid/bechne ka daam, profit per item,
   stock kam ho to laal alert, bill banne par stock khud ghatta hai
 - 🤝 **Udhari Khata** — bill udhari par bane to grahak ka bakaaya judta hai;

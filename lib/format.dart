@@ -28,7 +28,7 @@ String moneyDec(num value) {
 
 /// App ka version. Naya release banate waqt pubspec.yaml ke
 /// `version:` aur `lib/format.dart` ka kAppVersion dono badal dein.
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.0.1';
 
 /// "12 Aug" jaisa chhota din naam, report chart ke liye.
 String dayShort(DateTime d) => '${d.day} ${_months[d.month - 1]}';

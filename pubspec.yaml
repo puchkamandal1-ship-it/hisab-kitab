@@ -1,7 +1,7 @@
 name: hisab_kitab
 description: Hisab Kitab - dukaan ka pura hisaab. Billing, stock, udhari aur daily report, sab ek app me, bina internet ke.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -12,6 +12,7 @@ dependencies:
   cupertino_icons: ^1.0.6
   shared_preferences: ^2.2.2
   url_launcher: ^6.2.5
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

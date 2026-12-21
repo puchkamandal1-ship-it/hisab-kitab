@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../format.dart';
@@ -27,6 +28,63 @@ Future<void> copyText(BuildContext context, String text, String msg) async {
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
+}
+
+/// UPI QR card — grahak isko scan karke paisa dega.
+/// QR phone me hi banta hai (bina internet). amount 0 ho to grahak
+/// khud rakam bhar sakta hai (dukaan wala aam QR).
+Widget upiQrCard({
+  required String upiId,
+  required String shopName,
+  required double amount,
+  double size = 190,
+}) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: kLine),
+    ),
+    child: Column(
+      children: [
+        Text(
+          amount > 0
+              ? '📲 Grahak ko scan karne ko do • ${money(amount)}'
+              : '📲 Grahak ko scan karne ko do',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
+            color: kInk,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Center(
+          child: QrImageView(
+            data: upiLink(upiId, shopName, amount),
+            version: QrVersions.auto,
+            size: size,
+            backgroundColor: Colors.white,
+            padding: const EdgeInsets.all(8),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          upiId.trim(),
+          style: const TextStyle(color: kMuted, fontSize: 12.5),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          amount > 0
+              ? 'Scan karte hi ${money(amount)} bharne ko aayega'
+              : 'Scan karke grahak khud rakaam bhar dega',
+          style: const TextStyle(color: kMuted, fontSize: 12),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Khaali screen par dikhne wala bada saaf sandesh.
@@ -236,127 +294,136 @@ void showBillDetail(BuildContext context, Bill bill, ShopStore store) {
     builder: (sheetCtx) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 26),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text('Bill #${bill.billNo}', style: displayStyle(size: 22)),
-                const Spacer(),
-                IconButton(
-                  onPressed: () => Navigator.of(sheetCtx).pop(),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: kPaper,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kLine),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text('Bill #${bill.billNo}', style: displayStyle(size: 22)),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => Navigator.of(sheetCtx).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
               ),
-              child: Text(
-                text,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  height: 1.45,
-                  color: kInk,
-                ),
-              ),
-            ),
-            if (bill.cashReturn > 0) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 6),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: kGreen.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  color: kPaper,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: kLine),
                 ),
                 child: Text(
-                  'Grahak ko wapas dena hai: ${money(bill.cashReturn)}',
+                  text,
                   style: const TextStyle(
-                    color: kGreen,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
+                    fontSize: 13.5,
+                    height: 1.45,
+                    color: kInk,
                   ),
                 ),
               ),
-            ],
-            if (bill.due > 0 && store.upiId.trim().isNotEmpty) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () =>
-                      openLink(upiLink(store.upiId, store.shopName, bill.due)),
-                  icon: const Icon(Icons.phone_android, size: 18),
-                  label: Text('UPI se paisa lo • ${money(bill.due)}'),
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      openLink(whatsappLink(bill.customerPhone, text));
-                    },
-                    icon: const Icon(Icons.chat, size: 18),
-                    label: const Text('WhatsApp'),
+              if (bill.cashReturn > 0) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: kGreen.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () =>
-                        copyText(sheetCtx, text, 'Bill copy ho gaya 📋'),
-                    icon: const Icon(Icons.copy, size: 18),
-                    label: const Text('Copy'),
+                  child: Text(
+                    'Grahak ko wapas dena hai: ${money(bill.cashReturn)}',
+                    style: const TextStyle(
+                      color: kGreen,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: () async {
-                final ok = await showDialog<bool>(
-                  context: sheetCtx,
-                  builder: (dCtx) => AlertDialog(
-                    title: const Text('Bill delete karein?'),
-                    content: Text(
-                      'Bill #${bill.billNo} delete ho jayega aur saaman stock me wapas jud jayega.',
+              if (bill.due > 0 && store.upiId.trim().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                upiQrCard(
+                  upiId: store.upiId,
+                  shopName: store.shopName,
+                  amount: bill.due,
+                ),
+                const SizedBox(height: 9),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => openLink(
+                      upiLink(store.upiId, store.shopName, bill.due),
                     ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(dCtx).pop(false),
-                        child: const Text('Nahi'),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.of(dCtx).pop(true),
-                        child: const Text('Haan, delete'),
-                      ),
-                    ],
+                    icon: const Icon(Icons.phone_android, size: 18),
+                    label: Text('Ye phone UPI app khole • ${money(bill.due)}'),
                   ),
-                );
-                if (ok == true) {
-                  // store.notifyListeners() se saari screenen apne-aap refresh hongi
-                  await store.deleteBill(bill.id);
-                  if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                }
-              },
-              icon: const Icon(Icons.delete_outline, color: kRed),
-              label: const Text(
-                'Bill delete karo',
-                style: TextStyle(color: kRed),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        openLink(whatsappLink(bill.customerPhone, text));
+                      },
+                      icon: const Icon(Icons.chat, size: 18),
+                      label: const Text('WhatsApp'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () =>
+                          copyText(sheetCtx, text, 'Bill copy ho gaya 📋'),
+                      icon: const Icon(Icons.copy, size: 18),
+                      label: const Text('Copy'),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: sheetCtx,
+                    builder: (dCtx) => AlertDialog(
+                      title: const Text('Bill delete karein?'),
+                      content: Text(
+                        'Bill #${bill.billNo} delete ho jayega aur saaman stock me wapas jud jayega.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(dCtx).pop(false),
+                          child: const Text('Nahi'),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.of(dCtx).pop(true),
+                          child: const Text('Haan, delete'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok == true) {
+                    // store.notifyListeners() se saari screenen apne-aap refresh hongi
+                    await store.deleteBill(bill.id);
+                    if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                  }
+                },
+                icon: const Icon(Icons.delete_outline, color: kRed),
+                label: const Text(
+                  'Bill delete karo',
+                  style: TextStyle(color: kRed),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     },

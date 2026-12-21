@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/billing_screen.dart';
+import 'screens/common.dart';
 import 'screens/customers_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/items_screen.dart';
@@ -115,45 +116,67 @@ class _HomeShellState extends State<HomeShell> {
     final upiC = TextEditingController(text: store.upiId);
     showDialog<void>(
       context: context,
-      builder: (dCtx) => AlertDialog(
-        title: const Text('Dukaan ki setting'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: nameC,
-                decoration: const InputDecoration(
-                  labelText: 'Dukaan ka naam',
-                  hintText: 'Jaise: Sharma General Store',
+      builder: (dCtx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Dukaan ki setting'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: nameC,
+                  decoration: const InputDecoration(
+                    labelText: 'Dukaan ka naam',
+                    hintText: 'Jaise: Sharma General Store',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: upiC,
-                decoration: const InputDecoration(
-                  labelText: 'Apna UPI ID',
-                  hintText: 'Jaise: 9876543210@paytm',
-                  helperText: 'Bill par "UPI se paisa lo" wala button isi ID par paisa mangega.',
+                const SizedBox(height: 12),
+                TextField(
+                  controller: upiC,
+                  onChanged: (_) => setDialogState(() {}),
+                  decoration: const InputDecoration(
+                    labelText: 'Apna UPI ID',
+                    hintText: 'Jaise: 9876543210@paytm',
+                    helperText: 'Isi ID ka QR banega. Grahak scan karke isi par paisa dega.',
+                  ),
                 ),
-              ),
-            ],
+                if (upiC.text.trim().isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  upiQrCard(
+                    upiId: upiC.text,
+                    shopName: nameC.text,
+                    amount: 0,
+                    size: 170,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Ye wala aam QR hai — kisi bhi bill par grahak scan karke rakam bhar dega. '
+                    'Udhari wale bill par bill ki rakam wala QR apne-aap aayega.',
+                    style: TextStyle(
+                      color: kMuted,
+                      fontSize: 12.5,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dCtx).pop(),
+              child: const Text('Band karo'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                await store.updateSettings(name: nameC.text, upi: upiC.text);
+                if (dCtx.mounted) Navigator.of(dCtx).pop();
+              },
+              child: const Text('Save karo'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dCtx).pop(),
-            child: const Text('Band karo'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await store.updateSettings(name: nameC.text, upi: upiC.text);
-              if (dCtx.mounted) Navigator.of(dCtx).pop();
-            },
-            child: const Text('Save karo'),
-          ),
-        ],
       ),
     );
   }

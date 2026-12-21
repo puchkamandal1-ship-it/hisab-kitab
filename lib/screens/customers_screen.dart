@@ -379,6 +379,15 @@ class CustomerDetailScreen extends StatelessWidget {
                           fontSize: 17,
                         ),
                       ),
+                    if (due > 0 && store.upiId.trim().isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      upiQrCard(
+                        upiId: store.upiId,
+                        shopName: store.shopName,
+                        amount: due,
+                        size: 170,
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     Row(
                       children: [

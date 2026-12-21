@@ -248,6 +248,9 @@ void main() {
   expect(upi.startsWith('upi://pay?pa='), 'upi link bana');
   expect(upi.contains('9876543210%40paytm'), 'upi id encode hui');
   expect(upi.contains('am=240.00'), 'upi amount 240');
+  final upiOpen = upiLink('9876543210@paytm', 'Sharma Store', 0);
+  expect(!upiOpen.contains('am='), 'aam QR (rakam 0) me amount nahi bandha');
+  expect(upiOpen.startsWith('upi://pay?pa='), 'aam QR link bhi sahi');
 
   expect(cleanPhone('98765 43210') == '919876543210', 'phone saaf + 91');
   expect(cleanPhone('+91 98765-43210') == '919876543210', '91 wala phone saaf');
