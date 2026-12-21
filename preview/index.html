@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hisab Kitab — Dukaan ka poora hisaab (Demo)</title>
+<style>
+  :root{
+    --cream:#FAF5EC; --paper:#FFFCF6; --soft:#F3EDE2; --line:#E7DECF;
+    --brand:#0F5C4A; --brand-dark:#0A3A30; --accent:#E07A3C; --gold:#D9A441;
+    --ink:#16241E; --muted:#5F6F67; --red:#C0392B; --green:#1E8A5A;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; background:var(--cream); color:var(--ink)}
+  .phone{max-width:430px; margin:0 auto; min-height:100vh; background:var(--cream); position:relative; padding-bottom:84px}
+  header{position:sticky; top:0; z-index:5; background:var(--cream); padding:14px 16px 8px; border-bottom:1px solid var(--line)}
+  .eyebrow{color:#96663B; font-size:10.5px; font-weight:800; letter-spacing:1.7px}
+  h1{font-family:Georgia,'Times New Roman',serif; font-size:24px; margin:2px 0 0; letter-spacing:-.4px}
+  h2{font-family:Georgia,'Times New Roman',serif; font-size:20px; margin:20px 0 9px}
+  .sub{color:var(--muted); font-size:13px}
+  main{padding:6px 16px 20px}
+  .tab{display:none} .tab.active{display:block}
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px}
+  .dark{background:var(--brand-dark); color:#fff; border:none; border-radius:18px; padding:18px}
+  .dark .lbl{color:#BFE3D2; font-size:10.5px; font-weight:800; letter-spacing:1.6px}
+  .dark .big{font-family:Georgia,serif; font-size:36px; margin:5px 0}
+  .dark .small{color:#E8F3EE; font-size:13.5px}
+  .row{display:flex; gap:10px} .row>*{flex:1}
+  .stat{background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:13px 14px}
+  .stat .lbl{color:#96663B; font-size:9.5px; font-weight:800; letter-spacing:1.3px}
+  .stat .val{font-family:Georgia,serif; font-size:20px; margin-top:5px}
+  .stat .sub2{color:var(--muted); font-size:12px; margin-top:2px}
+  button{font-family:inherit; cursor:pointer}
+  .btn{display:block; width:100%; background:var(--brand); color:#fff; border:none; border-radius:14px; padding:15px; font-size:16px; font-weight:700; margin:10px 0}
+  .btn:active{opacity:.85}
+  .btn-outline{display:block; width:100%; background:transparent; color:var(--brand-dark); border:1.4px solid var(--brand); border-radius:14px; padding:13px; font-size:15px; font-weight:700; margin:8px 0}
+  .btn-small{display:inline-block; width:auto; padding:9px 14px; font-size:13.5px; margin:0}
+  .chiprow{display:flex; gap:8px; flex-wrap:wrap; margin:9px 0}
+  .chip{border:1.4px solid var(--line); background:var(--paper); color:var(--ink); border-radius:999px; padding:8px 16px; font-size:13.5px; font-weight:600}
+  .chip.on{background:var(--brand); color:#fff; border-color:var(--brand)}
+  input,select{width:100%; padding:12px; border:1.5px solid #DED4C2; border-radius:12px; background:var(--paper); font-size:15px; font-family:inherit; color:var(--ink); outline:none}
+  input:focus,select:focus{border-color:var(--brand)}
+  label{display:block; font-size:12.5px; font-weight:700; color:var(--muted); margin:11px 0 5px}
+  .search{margin:12px 0 4px}
+  .itemrow{display:flex; align-items:center; gap:8px; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:9px}
+  .itemrow.inc{border-color:var(--brand); border-width:1.5px; background:#F2F8F4}
+  .itemrow .nm{font-weight:700; font-size:14.5px}
+  .itemrow .dt{color:var(--muted); font-size:12.5px; margin-top:2px}
+  .low{color:var(--red)!important; font-weight:700}
+  .step{display:flex; align-items:center; gap:2px}
+  .step button{width:36px; height:36px; border-radius:50%; border:none; font-size:20px; font-weight:800; line-height:1}
+  .step .minus{background:transparent; color:var(--brand-dark); border:1.5px solid var(--brand)}
+  .step .plus{background:var(--brand); color:#fff}
+  .step .q{min-width:30px; text-align:center; font-weight:800; font-size:16px}
+  .billrow{display:flex; align-items:center; gap:12px; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:9px; width:100%; text-align:left}
+  .billno{background:rgba(15,92,74,.12); color:var(--brand-dark); font-weight:800; font-size:12.5px; border-radius:12px; width:46px; height:44px; display:flex; align-items:center; justify-content:center; flex:none}
+  .grow{flex:1; min-width:0}
+  .right{text-align:right; flex:none}
+  .totline{display:flex; justify-content:space-between; font-size:13.5px; color:var(--muted); margin-bottom:5px}
+  .totline b{color:var(--ink)}
+  .bigline{display:flex; justify-content:space-between; align-items:baseline; margin-top:6px}
+  .bigline .amt{font-family:Georgia,serif; font-size:25px; color:var(--brand-dark)}
+  .warnbox{border-radius:12px; padding:11px 12px; margin-top:10px; font-weight:800; font-size:15px}
+  .warnbox.green{background:rgba(30,138,90,.13); color:var(--green)}
+  .warnbox.red{background:rgba(192,57,43,.09); color:var(--red)}
+  .msg{font-weight:700; font-size:13.5px; margin-top:10px; min-height:18px}
+  .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+  .nav{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:var(--paper); border-top:1px solid var(--line); display:flex; z-index:6}
+  .nav button{flex:1; background:none; border:none; padding:9px 0 11px; font-size:11px; font-weight:700; color:var(--muted)}
+  .nav button.on{color:var(--brand-dark)}
+  .nav .ic{display:block; font-size:20px; margin-bottom:2px}
+  .tag{display:inline-block; font-size:11px; font-weight:800; border-radius:999px; padding:3px 9px}
+  .tag.red{background:rgba(192,57,43,.1); color:var(--red)}
+  .tag.green{background:rgba(30,138,90,.13); color:var(--green)}
+  .barwrap{display:flex; align-items:center; gap:9px; margin-bottom:10px; cursor:pointer}
+  .barwrap .d{width:56px; font-size:12.5px; color:var(--muted); flex:none}
+  .barwrap.sel .d{color:var(--brand-dark); font-weight:800}
+  .bar{flex:1; height:17px; background:var(--soft); border-radius:8px; overflow:hidden}
+  .bar i{display:block; height:100%; background:var(--brand)}
+  .barwrap.sel .bar i{background:var(--accent)}
+  .barwrap .a{width:72px; text-align:right; font-weight:800; font-size:13px; flex:none}
+  .hidden{display:none!important}
+  .avatar{width:44px; height:44px; border-radius:50%; background:rgba(15,92,74,.14); color:var(--brand-dark); font-weight:800; display:flex; align-items:center; justify-content:center; flex:none}
+  .xbtn{background:none; border:none; color:var(--red); font-size:19px; padding:6px}
+  .demo-note{background:#FFF3E0; border:1px solid #F0D9B5; color:#7A5510; border-radius:12px; padding:10px 12px; font-size:12.5px; margin:10px 0; line-height:1.45}
+  a.wa{display:inline-block; background:#22a55b; color:#fff; text-decoration:none; border-radius:12px; padding:12px 18px; font-weight:700; font-size:14.5px}
+  .qrbox{text-align:center; margin-top:12px}
+  .qrbox img{border-radius:12px; border:1px solid var(--line); background:#fff}
+  .formpanel{background:var(--paper); border:1.5px solid var(--brand); border-radius:16px; padding:14px 16px; margin-bottom:12px}
+  .twocol{display:flex; gap:10px} .twocol>*{flex:1}
+  .sm{font-size:12.5px; color:var(--muted)}
+  .profitpos{color:var(--green); font-weight:700} .profitneg{color:var(--red); font-weight:700}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="eyebrow">HISAB KITAB • DEMO</div>
+    <h1 id="shopTitle">Meri Dukaan</h1>
+    <div class="sub">Billing • Stock • Udhari • Report — sab ek jagah</div>
+  </header>
+
+  <main>
+    <!-- ================= HOME ================= -->
+    <section id="tab-home" class="tab active">
+      <div class="dark">
+        <div class="lbl">AAJ KI SALE</div>
+        <div class="big" id="homeSale">₹0</div>
+        <div class="small" id="homeSaleSub">0 bill • Profit ₹0</div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div class="stat"><div class="lbl">UDHARI LENA HAI</div><div class="val" id="homeUdhari" style="color:var(--red)">₹0</div><div class="sub2">Grahakon se baki</div></div>
+        <div class="stat"><div class="lbl">STOCK KI KEEMAT</div><div class="val" id="homeStockVal">₹0</div><div class="sub2" id="homeStockCount">0 item</div></div>
+      </div>
+      <button class="btn" onclick="goTab('bill')">🧾 Naya Bill Banao</button>
+      <button class="btn-outline" onclick="goTab('stock')">📦 Saaman / Stock dekho</button>
+      <div id="homeLow"></div>
+      <h2>Aakhri Bill</h2>
+      <div id="homeBills"></div>
+
+      <div class="demo-note">💡 <b>Try karne ke liye:</b> neeche wala button reel wala example bharega — ₹367 ka bill, grahak ne ₹500 diye, ₹133 wapas. Phir Bill tab me khud bhi try karo. Saara data sirf is browser me save hota hai.</div>
+      <button class="btn-outline" onclick="loadDemo()">▶ Reel wala example + ek udhari bill bharo</button>
+
+      <h2>Dukaan Setting</h2>
+      <div class="card">
+        <label>Dukaan ka naam</label>
+        <input id="setShop" placeholder="Jaise: Sharma General Store">
+        <label>Apna UPI ID (UPI paisa mangne ke liye)</label>
+        <input id="setUpi" placeholder="Jaise: 9876543210@paytm" autocapitalize="off">
+        <div class="sm" style="margin-top:6px">UPI ID daali to udhari bill par QR code dikhega — grahak scan karke paisa bhej sakta hai.</div>
+        <button class="btn" onclick="saveSettings()">Save karo</button>
+        <div class="msg ok" id="setMsg"></div>
+      </div>
+      <button class="btn-outline" style="color:var(--red);border-color:var(--red)" onclick="resetAll()">Sab saaf karke naya shuru karo (demo)</button>
+    </section>
+
+    <!-- ================= BILL ================= -->
+    <section id="tab-bill" class="tab">
+      <div class="eyebrow">NAYA BILL</div>
+      <h1 style="margin-top:4px">Bill Banao</h1>
+      <div class="sub">Saaman chuno, matra (+ −) badhao. Total apne-aap banegi.</div>
+      <input class="search" id="billSearch" placeholder="🔍 Saaman dhoondo (aata, cheeni…)" oninput="renderBillItems()">
+      <div id="billItems" style="margin-top:10px"></div>
+      <button class="btn-outline btn-small" onclick="togglePanel('itemFormPanel')">+ Naya saaman jodo</button>
+      <div id="itemFormPanel" class="formpanel hidden" style="margin-top:10px">
+        <b>Naya saaman</b>
+        <label>Naam *</label><input id="nfName" placeholder="Jaise: Aata 5kg">
+        <div class="twocol">
+          <div><label>Kharid daam ₹</label><input id="nfBuy" type="number" inputmode="decimal" placeholder="210"></div>
+          <div><label>Bechne ka daam ₹</label><input id="nfSell" type="number" inputmode="decimal" placeholder="240"></div>
+        </div>
+        <div class="twocol">
+          <div><label>Stock kitna hai?</label><input id="nfQty" type="number" inputmode="decimal" placeholder="20"></div>
+          <div><label>Ikai</label><select id="nfUnit"><option>Piece</option><option>Packet</option><option>Kg</option><option>Litre</option><option>Dozen</option></select></div>
+        </div>
+        <label>Itna bache to alert (kam stock)</label><input id="nfLow" type="number" inputmode="decimal" value="5">
+        <button class="btn" onclick="addItemFromBill()">Saaman jodo</button>
+        <div class="msg" id="nfMsg"></div>
+      </div>
+
+      <h2>Grahak</h2>
+      <label>Naam (udhari ho to zaroori)</label>
+      <input id="billCustName" placeholder="Jaise: Ramesh Kumar">
+      <label>Phone (WhatsApp bill ke liye)</label>
+      <input id="billCustPhone" type="tel" placeholder="9876543210">
+      <label>Discount ₹</label>
+      <input id="billDiscount" type="number" inputmode="decimal" placeholder="0" oninput="renderBillTotals()">
+
+      <h2>Paisa kaise mila?</h2>
+      <div class="chiprow" id="modeChips">
+        <button class="chip on" data-mode="cash" onclick="setMode('cash')">Cash</button>
+        <button class="chip" data-mode="upi" onclick="setMode('upi')">UPI</button>
+        <button class="chip" data-mode="udhari" onclick="setMode('udhari')">Udhari</button>
+      </div>
+      <div id="tenderedWrap">
+        <label>Grahak ne kitne diye? ₹ (khali = poora paid)</label>
+        <input id="billTendered" type="number" inputmode="decimal" placeholder="Jaise: 500" oninput="renderBillTotals()">
+      </div>
+
+      <div class="card" style="margin-top:14px" id="billTotals"></div>
+      <button class="btn" id="makeBillBtn" onclick="makeBill()">🧾 Bill Banao</button>
+      <div class="msg" id="billMsg"></div>
+      <div id="billSuccess"></div>
+
+      <h2>Pichhle Bill</h2>
+      <div id="billList"></div>
+    </section>
+
+    <!-- ================= STOCK ================= -->
+    <section id="tab-stock" class="tab">
+      <div class="eyebrow">STOCK</div>
+      <h1 style="margin-top:4px">Saaman / Stock</h1>
+      <div class="sub" id="stockSummary"></div>
+      <input class="search" id="stockSearch" placeholder="🔍 Saaman dhoondo…" oninput="renderStock()">
+      <div id="stockList" style="margin-top:12px"></div>
+      <button class="btn" onclick="resetStockForm();togglePanel('stockFormPanel')">+ Naya Saaman Jodo</button>
+      <div id="stockFormPanel" class="formpanel hidden">
+        <b id="stockFormTitle">Naya saaman</b>
+        <input type="hidden" id="sfId">
+        <label>Naam *</label><input id="sfName" placeholder="Jaise: Tel 1 Litre">
+        <div class="twocol">
+          <div><label>Kharid daam ₹</label><input id="sfBuy" type="number" inputmode="decimal"></div>
+          <div><label>Bechne ka daam ₹</label><input id="sfSell" type="number" inputmode="decimal"></div>
+        </div>
+        <div class="twocol">
+          <div><label>Stock kitna hai?</label><input id="sfQty" type="number" inputmode="decimal"></div>
+          <div><label>Ikai</label><select id="sfUnit"><option>Piece</option><option>Packet</option><option>Kg</option><option>Litre</option><option>Dozen</option></select></div>
+        </div>
+        <label>Itna bache to alert</label><input id="sfLow" type="number" inputmode="decimal" value="5">
+        <button class="btn" onclick="saveStockForm()">Save karo</button>
+        <button class="btn-outline hidden" id="sfDeleteBtn" onclick="deleteStockItem()">Ye saaman delete karo</button>
+        <div class="msg" id="sfMsg"></div>
+      </div>
+    </section>
+
+    <!-- ================= UDHARI ================= -->
+    <section id="tab-udhari" class="tab">
+      <div class="eyebrow">UDHARI</div>
+      <h1 style="margin-top:4px">Udhari Khata</h1>
+      <div class="dark" style="margin-top:12px">
+        <div class="lbl">TOTAL LENA HAI</div>
+        <div class="big" id="udhTotal">₹0</div>
+        <div class="small" id="udhCount">0 log baki hai</div>
+      </div>
+      <div id="custDetail"></div>
+      <input class="search" id="custSearch" placeholder="🔍 Grahak dhoondo (naam/phone)…" oninput="renderCustomers()">
+      <div id="custList" style="margin-top:12px"></div>
+      <button class="btn" onclick="togglePanel('custFormPanel')">+ Naya Grahak Jodo</button>
+      <div id="custFormPanel" class="formpanel hidden">
+        <b>Naya grahak</b>
+        <label>Naam *</label><input id="cfName">
+        <label>Phone</label><input id="cfPhone" type="tel">
+        <button class="btn" onclick="addCustomerForm()">Jodo</button>
+        <div class="msg" id="cfMsg"></div>
+      </div>
+    </section>
+
+    <!-- ================= REPORT ================= -->
+    <section id="tab-report" class="tab">
+      <div class="eyebrow">REPORT</div>
+      <h1 style="margin-top:4px">Daily Report</h1>
+      <div class="chiprow">
+        <button class="chip" id="chipToday" onclick="setReportDay(0)">Aaj</button>
+        <button class="chip" id="chipYest" onclick="setReportDay(-1)">Kal</button>
+        <input type="date" id="reportDate" style="width:auto;flex:1" onchange="renderReport()">
+      </div>
+      <div id="reportBody"></div>
+      <h2>Pichhle 7 Din ki Sale</h2>
+      <div class="card" id="weekBars"></div>
+      <h2 id="topTitle">Sabse zyada kya bika?</h2>
+      <div id="topItems"></div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button id="nav-home" class="on" onclick="goTab('home')"><span class="ic">🏠</span>Home</button>
+    <button id="nav-bill" onclick="goTab('bill')"><span class="ic">🧾</span>Bill</button>
+    <button id="nav-stock" onclick="goTab('stock')"><span class="ic">📦</span>Stock</button>
+    <button id="nav-udhari" onclick="goTab('udhari')"><span class="ic">👥</span>Udhari</button>
+    <button id="nav-report" onclick="goTab('report')"><span class="ic">📊</span>Report</button>
+  </nav>
+</div>
+
+<script>
+// ============================================================
+// Hisab Kitab demo — wahi logic jo Flutter app (lib/models/shop.dart) me hai
+// Saara data sirf is browser ki localStorage me save hota hai.
+// ============================================================
+var KEY = 'hisab_kitab_preview_v1';
+var S = null;
+var cart = {};          // productId -> qty (memory me)
+var billMode = 'cash';  // cash | upi | udhari
+var selectedCustomer = null;
+
+function newId(){ return Date.now().toString() + Math.floor(Math.random()*100000).toString(); }
+function money(n){
+  var neg = n < 0; var v = Math.round(Math.abs(n));
+  return (neg?'−':'') + '₹' + v.toLocaleString('en-IN');
+}
+function moneyDec(n){
+  if (Math.abs(n - Math.round(n)) < 0.005) return money(n);
+  return (n<0?'−':'') + '₹' + Math.abs(n).toFixed(2);
+}
+function qtyText(q){ return (Math.abs(q-Math.round(q))<0.005) ? String(Math.round(q)) : String(+q.toFixed(1)); }
+function num(v){ var n = parseFloat(String(v||'').replace(/,/g,'').replace('₹','').trim()); return isNaN(n)?0:n; }
+function initials(name){
+  var p = String(name||'').trim().split(/\s+/).filter(Boolean);
+  if(!p.length) return '?';
+  return p[0][0].toUpperCase() + (p.length>1 ? p[1][0].toUpperCase() : '');
+}
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function dayStr(d){ var x=(d instanceof Date)?d:new Date(d); var m=('0'+(x.getMonth()+1)).slice(-2); var dd=('0'+x.getDate()).slice(-2); return x.getFullYear()+'-'+m+'-'+dd; }
+function fmtDate(ds){
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var p=String(ds).split('-'); if(p.length<3) return ds;
+  return Number(p[2])+' '+months[Number(p[1])-1]+' '+p[0];
+}
+function todayStr(){ return dayStr(new Date()); }
+function cleanPhone(ph){
+  var d = String(ph||'').replace(/[^0-9]/g,'');
+  if(d.length===10) d='91'+d;
+  return d;
+}
+function upiLink(id,payee,amount){
+  return 'upi://pay?pa='+encodeURIComponent(id)+'&pn='+encodeURIComponent(payee||'Dukaan')+'&am='+Number(amount).toFixed(2)+'&cu=INR';
+}
+function waLink(phone,text){
+  var n=cleanPhone(phone);
+  return 'https://wa.me/'+n+'?text='+encodeURIComponent(text);
+}
+
+// ---------- core hisaab functions (Flutter model jaisi hi) ----------
+function billGross(b){ return b.items.reduce(function(s,i){return s+i.qty*i.sellPrice;},0); }
+function billTotal(b){ return Math.max(0, billGross(b) - (b.discount||0)); }
+function billDue(b){ return Math.max(0, billTotal(b) - (b.paid||0)); }
+function billProfit(b){ return b.items.reduce(function(s,i){return s+i.qty*(i.sellPrice-(i.buyPrice||0));},0) - (b.discount||0); }
+function billReturn(b){ return Math.max(0, (b.tendered||0) - (b.paid||0)); }
+function paidFor(total,tendered,mode){ if(mode==='udhari') return 0; return Math.min(total, Math.max(0,tendered)); }
+function customerDue(cid){
+  var due=0;
+  S.bills.forEach(function(b){ if(b.customerId===cid) due+=billDue(b); });
+  S.payments.forEach(function(p){ if(p.customerId===cid) due-=p.amount; });
+  return Math.max(0,due);
+}
+function totalUdhari(){ return S.customers.reduce(function(s,c){return s+customerDue(c.id);},0); }
+function reportFor(ds){
+  var r={sales:0,profit:0,count:0,cashIn:0,upiIn:0,udhariGiven:0,collected:0,top:{}};
+  S.bills.forEach(function(b){
+    if(dayStr(b.date)!==ds) return;
+    r.count++; r.sales+=billTotal(b); r.profit+=billProfit(b); r.udhariGiven+=billDue(b);
+    if(b.mode==='cash') r.cashIn+=b.paid;
+    if(b.mode==='upi') r.upiIn+=b.paid;
+    b.items.forEach(function(it){
+      var o=r.top[it.name]||{name:it.name,qty:0,amount:0,profit:0};
+      o.qty+=it.qty; o.amount+=it.qty*it.sellPrice; o.profit+=it.qty*(it.sellPrice-(it.buyPrice||0));
+      r.top[it.name]=o;
+    });
+  });
+  S.payments.forEach(function(p){ if(dayStr(p.date)===ds) r.collected+=p.amount; });
+  r.topList=Object.keys(r.top).map(function(k){return r.top[k];}).sort(function(a,b){return b.amount-a.amount;});
+  return r;
+}
+function billText(b){
+  var lines=['🧾 '+(S.shopName||'Hisab Kitab'),'Bill No: '+b.billNo,'Date: '+fmtDate(dayStr(b.date)),'----------------------------'];
+  if(b.customerName) lines.push('Grahak: '+b.customerName,'----------------------------');
+  b.items.forEach(function(it){ lines.push(it.name+'  x'+qtyText(it.qty)+'  = '+moneyDec(it.qty*it.sellPrice)); });
+  lines.push('----------------------------','Total: '+moneyDec(billGross(b)));
+  if(b.discount>0) lines.push('Discount: -'+moneyDec(b.discount));
+  lines.push('Dena hai: '+moneyDec(billTotal(b)));
+  if(b.mode==='udhari'){ lines.push('Udhari: '+moneyDec(billDue(b))+' baki hai'); }
+  else{
+    lines.push((b.mode==='upi'?'UPI':'Cash')+' mila: '+moneyDec(b.paid));
+    if(billReturn(b)>0) lines.push('Wapas diya: '+moneyDec(billReturn(b)));
+    if(billDue(b)>0) lines.push('Baki udhari: '+moneyDec(billDue(b)));
+  }
+  lines.push('','Dhanyavaad! 🙏','Hisab Kitab app se bana');
+  return lines.join('\n');
+}
+
+// ---------- state ----------
+function seedProducts(){
+  return [
+    {id:newId(),name:'Aata 5kg',buyPrice:210,sellPrice:240,qty:20,unit:'Packet',lowAt:5},
+    {id:newId(),name:'Cheeni 1kg',buyPrice:38,sellPrice:45,qty:50,unit:'Kg',lowAt:10},
+    {id:newId(),name:'Tel 1 Litre',buyPrice:125,sellPrice:145,qty:30,unit:'Litre',lowAt:8},
+    {id:newId(),name:'Namak 1kg',buyPrice:18,sellPrice:25,qty:60,unit:'Packet',lowAt:15},
+    {id:newId(),name:'Sabun',buyPrice:22,sellPrice:30,qty:40,unit:'Piece',lowAt:10}
+  ];
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){ S=JSON.parse(raw); if(S && S.products) return; }
+  }catch(e){}
+  S={shopName:'Meri Dukaan',upiId:'',nextBillNo:1,products:seedProducts(),customers:[],bills:[],payments:[]};
+  save();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function resetAll(){
+  localStorage.removeItem(KEY);
+  cart={}; selectedCustomer=null; billMode='cash';
+  load();
+  document.getElementById('setShop').value=S.shopName;
+  document.getElementById('setUpi').value=S.upiId;
+  clearBillForm();
+  renderAll();
+}
+
+// ---------- navigation ----------
+function goTab(name){
+  ['home','bill','stock','udhari','report'].forEach(function(t){
+    document.getElementById('tab-'+t).classList.toggle('active', t===name);
+    document.getElementById('nav-'+t).classList.toggle('on', t===name);
+  });
+  window.scrollTo(0,0);
+}
+function togglePanel(id){ document.getElementById(id).classList.toggle('hidden'); }
+
+// ---------- HOME ----------
+function renderHome(){
+  document.getElementById('shopTitle').textContent=S.shopName||'Hisab Kitab';
+  var r=reportFor(todayStr());
+  document.getElementById('homeSale').textContent=money(r.sales);
+  document.getElementById('homeSaleSub').textContent=r.count+' bill bane • Profit '+money(r.profit);
+  document.getElementById('homeUdhari').textContent=money(totalUdhari());
+  document.getElementById('homeUdhari').style.color = totalUdhari()>0 ? 'var(--red)' : 'var(--green)';
+  var sv=S.products.reduce(function(s,p){return s+p.qty*p.buyPrice;},0);
+  document.getElementById('homeStockVal').textContent=money(sv);
+  document.getElementById('homeStockCount').textContent=S.products.length+' item dukaan me';
+  var low=S.products.filter(function(p){return p.qty<=p.lowAt;});
+  var lowHtml='';
+  if(low.length){
+    lowHtml='<h2>⚠️ Stock kam ho raha hai</h2>'+low.slice(0,4).map(function(p){
+      return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px"><b>'+esc(p.name)+'</b><span class="low">'+qtyText(p.qty)+' '+esc(p.unit)+' bacha hai</span></div>';
+    }).join('');
+  }
+  document.getElementById('homeLow').innerHTML=lowHtml;
+  var recent=S.bills.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date);}).slice(0,5);
+  document.getElementById('homeBills').innerHTML = recent.length ? recent.map(billRowHtml).join('')
+    : '<div class="card"><span class="sub">Abhi tak ek bhi bill nahi bana.<br>Bill tab me jaakar pehla bill banao!</span></div>';
+}
+function billRowHtml(b){
+  var due=billDue(b);
+  var title=b.customerName?esc(b.customerName):(b.items.length+' item'+(b.items.length===1?'':'s'));
+  return '<button class="billrow" onclick="showBill(\''+b.id+'\')">'
+    +'<span class="billno">#'+b.billNo+'</span>'
+    +'<span class="grow"><b>'+title+'</b><br><span class="sub">'+fmtDate(dayStr(b.date))+' • '+(b.mode==='upi'?'UPI':(b.mode==='udhari'?'Udhari':'Cash'))+'</span></span>'
+    +'<span class="right"><b>'+money(billTotal(b))+'</b><br>'+(due>0?'<span class="tag red">Udhari '+money(due)+'</span>':'<span class="tag green">Paid ✅</span>')+'</span>'
+    +'</button>';
+}
+function showBill(id){
+  var b=S.bills.filter(function(x){return String(x.id)===String(id);})[0];
+  if(!b) return;
+  var box=document.getElementById('billSuccess');
+  var due=billDue(b);
+  var qr='';
+  if(due>0 && S.upiId){
+    var link=upiLink(S.upiId,S.shopName,due);
+    qr='<div class="qrbox"><div class="sm">UPI scan karke '+money(due)+' ka payment karo</div>'
+      +'<img width="180" height="180" alt="UPI QR" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(link)+'" onerror="this.parentElement.style.display=\'none\'">'
+      +'<div class="sm">'+esc(S.upiId)+' • '+money(due)+'</div></div>';
+  }
+  box.innerHTML='<div class="card"><b>Bill #'+b.billNo+'</b><pre style="white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.5;margin:10px 0">'+esc(billText(b))+'</pre>'
+    +(billReturn(b)>0?'<div class="warnbox green">Grahak ko wapas dena hai: '+money(billReturn(b))+'</div>':'')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="wa" href="'+waLink(b.customerPhone,billText(b))+'">💬 WhatsApp par bhejo</a>'
+    +'<button class="btn-outline btn-small" onclick="copyBillText(\''+b.id+'\')">📋 Copy karo</button>'
+    +'<button class="btn-outline btn-small" style="color:var(--red);border-color:var(--red)" onclick="deleteBill(\''+b.id+'\')">Delete bill</button></div>'
+    +qr+'</div>';
+  goTab('bill');
+  box.scrollIntoView({behavior:'smooth'});
+}
+function copyBillText(id){
+  var b=S.bills.filter(function(x){return String(x.id)===String(id);})[0];
+  if(!b) return;
+  var t=billText(b);
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t); }
+  var m=document.getElementById('billMsg'); m.textContent='Bill copy ho gaya 📋'; m.className='msg ok';
+}
+
+// ---------- BILL ----------
+function setMode(m){
+  billMode=m;
+  document.querySelectorAll('#modeChips .chip').forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-mode')===m); });
+  document.getElementById('tenderedWrap').classList.toggle('hidden', m==='udhari');
+  renderBillTotals();
+}
+function cartQty(id){ return cart[id]||0; }
+function renderBillItems(){
+  var q=(document.getElementById('billSearch').value||'').trim().toLowerCase();
+  var list=S.products.filter(function(p){ return !q || p.name.toLowerCase().indexOf(q)>-1; });
+  var html=list.length? list.map(function(p){
+    var qty=cartQty(p.id); var inc=qty>0; var over=qty>p.qty;
+    return '<div class="itemrow'+(inc?' inc':'')+'">'
+      +'<div class="grow"><div class="nm">'+esc(p.name)+'</div>'
+      +'<div class="dt'+((p.qty<=p.lowAt||over)?' low':'')+'">'+money(p.sellPrice)+' / '+esc(p.unit)+' • Stock: '+qtyText(p.qty)+' '+esc(p.unit)+(over?' ⚠️ zyada daal diya':'')+'</div></div>'
+      +'<div class="step"><button class="minus" onclick="chgCart(\''+p.id+'\',-1)">−</button><span class="q">'+qtyText(qty)+'</span><button class="plus" onclick="chgCart(\''+p.id+'\',1)">+</button></div>'
+      +'</div>';
+  }).join('') : '<div class="card"><span class="sub">Koi saaman nahi mila. Neeche "+ Naya saaman jodo" dabao.</span></div>';
+  document.getElementById('billItems').innerHTML=html;
+  renderBillTotals();
+}
+function chgCart(id,d){
+  var n=(cart[id]||0)+d;
+  if(n<=0) delete cart[id]; else cart[id]=n;
+  renderBillItems();
+}
+function billCalc(){
+  var gross=0, problem=false;
+  Object.keys(cart).forEach(function(pid){
+    var p=S.products.filter(function(x){return x.id===pid;})[0];
+    if(p){ gross+=cart[pid]*p.sellPrice; if(cart[pid]>p.qty) problem=true; }
+  });
+  var discount=Math.min(gross, Math.max(0,num(document.getElementById('billDiscount').value)));
+  var total=Math.max(0,gross-discount);
+  var tText=document.getElementById('billTendered').value.trim();
+  var tendered = billMode==='udhari' ? 0 : (tText==='' ? total : num(tText));
+  var paid=paidFor(total,tendered,billMode);
+  return {gross:gross,discount:discount,total:total,tendered:tendered,paid:paid,due:total-paid,ret:billMode==='udhari'?0:Math.max(0,tendered-total),problem:problem};
+}
+function renderBillTotals(){
+  var c=billCalc();
+  var h='<div class="totline"><span>Saaman ka total</span><b>'+moneyDec(c.gross)+'</b></div>';
+  if(c.discount>0) h+='<div class="totline"><span>Discount</span><b>− '+moneyDec(c.discount)+'</b></div>';
+  h+='<div class="bigline"><span style="font-weight:800;font-size:16px">Dena hai</span><span class="amt">'+moneyDec(c.total)+'</span></div>';
+  if(c.ret>0) h+='<div class="warnbox green">🎉 Grahak ko wapas dena hai: '+money(c.ret)+'</div>';
+  if(c.due>0) h+='<div class="warnbox red">Udhari hoga: '+money(c.due)+' baki rahega</div>';
+  if(c.problem) h+='<div class="msg err">⚠️ Kuch saaman stock se zyada daal diya hai. Matra kam karo.</div>';
+  document.getElementById('billTotals').innerHTML=h;
+  document.getElementById('makeBillBtn').textContent='🧾 Bill Banao • '+money(c.total);
+}
+function billMsg(text,ok){
+  var m=document.getElementById('billMsg'); m.textContent=text; m.className='msg '+(ok?'ok':'err');
+}
+function clearBillForm(){
+  cart={};
+  ['billCustName','billCustPhone','billDiscount','billTendered','billSearch'].forEach(function(id){ document.getElementById(id).value=''; });
+  setMode('cash');
+  document.getElementById('billSuccess').innerHTML='';
+}
+function makeBill(){
+  var c=billCalc();
+  if(Object.keys(cart).length===0){ billMsg('Pehle kam se kam ek saaman chuno (+ dabao)'); return; }
+  if(c.problem){ billMsg('Stock se zyada matra daal di hai — kam karo'); return; }
+  var cName=document.getElementById('billCustName').value.trim();
+  var cPhone=document.getElementById('billCustPhone').value.trim();
+  if(c.due>0 && !cName){ billMsg('Udhari ke liye grahak ka naam likhna zaroori hai'); return; }
+  var items=[];
+  Object.keys(cart).forEach(function(pid){
+    var p=S.products.filter(function(x){return x.id===pid;})[0];
+    if(p) items.push({productId:p.id,name:p.name,qty:cart[pid],sellPrice:p.sellPrice,buyPrice:p.buyPrice});
+  });
+  var cust=null;
+  if(cName){
+    cust=findOrCreateCustomer(cName,cPhone);
+    cName=cust.name; if(!cPhone) cPhone=cust.phone;
+  }
+  var b={id:newId(),billNo:S.nextBillNo++,customerId:cust?cust.id:null,customerName:cName,customerPhone:cPhone,
+         items:items,discount:c.discount,tendered:billMode==='udhari'?0:c.tendered,paid:c.paid,mode:billMode,date:new Date().toISOString()};
+  S.bills.unshift(b);
+  // stock ghatao
+  S.products=S.products.map(function(p){
+    var sold=0; items.forEach(function(it){ if(it.productId===p.id) sold+=it.qty; });
+    return sold? Object.assign({},p,{qty:Math.max(0,p.qty-sold)}) : p;
+  });
+  save();
+  billMsg('Bill #'+b.billNo+' ban gaya ✅',true);
+  clearBillForm(); // cart saaf (success box bill id se phir banega)
+  renderAll();
+  showBill(b.id);
+}
+function deleteBill(id){
+  var b=S.bills.filter(function(x){return String(x.id)===String(id);})[0];
+  if(!b) return;
+  S.products=S.products.map(function(p){
+    var back=0; b.items.forEach(function(it){ if(it.productId===p.id) back+=it.qty; });
+    return back? Object.assign({},p,{qty:p.qty+back}) : p;
+  });
+  S.bills=S.bills.filter(function(x){return String(x.id)!==String(id);});
+  save();
+  document.getElementById('billSuccess').innerHTML='';
+  billMsg('Bill #'+b.billNo+' delete ho gaya, stock wapas jud gaya',true);
+  renderAll();
+}
+function addItemFromBill(){
+  var name=document.getElementById('nfName').value.trim();
+  var m=document.getElementById('nfMsg');
+  if(!name){ m.textContent='Naam likhna zaroori hai'; m.className='msg err'; return; }
+  S.products.unshift({id:newId(),name:name,buyPrice:num(document.getElementById('nfBuy').value),sellPrice:num(document.getElementById('nfSell').value),
+    qty:num(document.getElementById('nfQty').value),unit:document.getElementById('nfUnit').value,lowAt:num(document.getElementById('nfLow').value)||5});
+  save(); renderAll();
+  document.getElementById('itemFormPanel').classList.add('hidden');
+  m.textContent=''; 
+  billMsg('"'+name+'" jud gaya ✅ Ab bill me chun sakte ho',true);
+}
+function renderBillList(){
+  var list=S.bills.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date);}).slice(0,20);
+  document.getElementById('billList').innerHTML=list.length? list.map(billRowHtml).join('')
+    : '<span class="sub">Abhi koi bill nahi bana hai.</span>';
+}
+
+// ---------- STOCK ----------
+function renderStock(){
+  var q=(document.getElementById('stockSearch').value||'').trim().toLowerCase();
+  var list=S.products.filter(function(p){ return !q || p.name.toLowerCase().indexOf(q)>-1; });
+  var sv=S.products.reduce(function(s,p){return s+p.qty*p.buyPrice;},0);
+  var low=S.products.filter(function(p){return p.qty<=p.lowAt;}).length;
+  document.getElementById('stockSummary').textContent='Kul stock keemat: '+money(sv)+(low?' • '+low+' item kam hai ⚠️':'');
+  document.getElementById('stockList').innerHTML=list.length? list.map(function(p){
+    var isLow=p.qty<=p.lowAt; var profit=p.sellPrice-p.buyPrice;
+    return '<div class="card" style="padding:12px 14px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">'+esc(p.name)+'</b>'
+      +(isLow?'<span class="tag red">'+(p.qty<=0?'Khatam!':'Kam hai!')+'</span>':'')+'</div>'
+      +'<div class="sm" style="margin-top:3px">Kharid '+money(p.buyPrice)+' • Bechna '+money(p.sellPrice)+' • Profit <span class="'+(profit<0?'profitneg':'profitpos')+'">'+money(profit)+'/'+esc(p.unit)+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px"><span>Stock: <b style="font-size:16px;color:'+(isLow?'var(--red)':'var(--brand-dark)')+'">'+qtyText(p.qty)+' '+esc(p.unit)+'</b></span>'
+      +'<span><button class="chip" style="padding:7px 13px" onclick="adjustStock(\''+p.id+'\',-1)">− 1</button> <button class="chip" style="padding:7px 13px" onclick="adjustStock(\''+p.id+'\',1)">+ 1</button> <button class="chip" style="padding:7px 13px" onclick="editStockItem(\''+p.id+'\')">✏️ Badlo</button></span></div>'
+      +'</div>';
+  }).join('') : '<div class="card"><span class="sub">Koi saaman nahi hai. Neeche button dabakar pehla saaman jodo.</span></div>';
+}
+function adjustStock(id,d){
+  S.products=S.products.map(function(p){ return p.id===id? Object.assign({},p,{qty:Math.max(0,p.qty+d)}) : p; });
+  save(); renderAll();
+}
+function editStockItem(id){
+  var p=S.products.filter(function(x){return x.id===id;})[0];
+  if(!p) return;
+  document.getElementById('stockFormTitle').textContent='Saaman badlo';
+  document.getElementById('sfId').value=p.id;
+  document.getElementById('sfName').value=p.name;
+  document.getElementById('sfBuy').value=p.buyPrice;
+  document.getElementById('sfSell').value=p.sellPrice;
+  document.getElementById('sfQty').value=p.qty;
+  document.getElementById('sfUnit').value=p.unit;
+  document.getElementById('sfLow').value=p.lowAt;
+  document.getElementById('sfDeleteBtn').classList.remove('hidden');
+  document.getElementById('stockFormPanel').classList.remove('hidden');
+  document.getElementById('sfMsg').textContent='';
+  document.getElementById('stockFormPanel').scrollIntoView({behavior:'smooth'});
+}
+function saveStockForm(){
+  var name=document.getElementById('sfName').value.trim();
+  var m=document.getElementById('sfMsg');
+  if(!name){ m.textContent='Naam likhna zaroori hai'; m.className='msg err'; return; }
+  var id=document.getElementById('sfId').value;
+  var data={name:name,buyPrice:num(document.getElementById('sfBuy').value),sellPrice:num(document.getElementById('sfSell').value),
+    qty:num(document.getElementById('sfQty').value),unit:document.getElementById('sfUnit').value,lowAt:num(document.getElementById('sfLow').value)};
+  if(id){
+    S.products=S.products.map(function(p){ return p.id===id? Object.assign({},p,data) : p; });
+  }else{
+    S.products.unshift(Object.assign({id:newId()},data));
+  }
+  save(); renderAll();
+  document.getElementById('stockFormPanel').classList.add('hidden');
+  document.getElementById('sfId').value=''; document.getElementById('sfDeleteBtn').classList.add('hidden');
+  document.getElementById('stockFormTitle').textContent='Naya saaman';
+}
+function deleteStockItem(){
+  var id=document.getElementById('sfId').value;
+  if(!id) return;
+  S.products=S.products.filter(function(p){return p.id!==id;});
+  delete cart[id];
+  save(); renderAll();
+  document.getElementById('stockFormPanel').classList.add('hidden');
+  document.getElementById('sfId').value=''; document.getElementById('sfDeleteBtn').classList.add('hidden');
+}
+function resetStockForm(){
+  document.getElementById('sfId').value='';
+  document.getElementById('stockFormTitle').textContent='Naya saaman';
+  document.getElementById('sfDeleteBtn').classList.add('hidden');
+  ['sfName','sfBuy','sfSell','sfQty'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('sfLow').value='5';
+}
+
+// ---------- CUSTOMERS / UDHARI ----------
+function findOrCreateCustomer(name,phone){
+  var clean=cleanPhone(phone);
+  for(var i=0;i<S.customers.length;i++){
+    var c=S.customers[i];
+    var cp=cleanPhone(c.phone);
+    if(clean && cp && (cp===clean || cp.slice(-10)===clean.slice(-10))) return c;
+  }
+  for(var j=0;j<S.customers.length;j++){
+    if(S.customers[j].name.trim().toLowerCase()===name.trim().toLowerCase()) return S.customers[j];
+  }
+  var nc={id:newId(),name:name.trim(),phone:(phone||'').trim(),createdAt:new Date().toISOString()};
+  S.customers.push(nc);
+  return nc;
+}
+function renderCustomers(){
+  document.getElementById('udhTotal').textContent=money(totalUdhari());
+  var owing=S.customers.filter(function(c){return customerDue(c.id)>0;}).length;
+  document.getElementById('udhCount').textContent=owing+' log baki hai';
+  var q=(document.getElementById('custSearch').value||'').trim().toLowerCase();
+  var list=S.customers.slice().sort(function(a,b){return customerDue(b.id)-customerDue(a.id);})
+    .filter(function(c){ return !q || c.name.toLowerCase().indexOf(q)>-1 || c.phone.replace(/ /g,'').indexOf(q.replace(/ /g,''))>-1; });
+  document.getElementById('custList').innerHTML=list.length? list.map(function(c){
+    var due=customerDue(c.id);
+    return '<button class="billrow" onclick="openCustomer(\''+c.id+'\')">'
+      +'<span class="avatar">'+esc(initials(c.name))+'</span>'
+      +'<span class="grow"><b>'+esc(c.name)+'</b>'+(c.phone?'<br><span class="sub">'+esc(c.phone)+'</span>':'')+'</span>'
+      +'<span class="right">'+(due>0?'<b style="color:var(--red);font-size:16px">'+money(due)+'</b><br><span class="sm">lena hai</span>':'<span class="tag green">Barabar ✅</span>')+'</span>'
+      +'</button>';
+  }).join('') : '<div class="card"><span class="sub">Abhi koi grahak nahi mila.<br>Udhari wala bill banega to grahak yahan apne-aap aayega, ya neeche haath se jod do.</span></div>';
+  renderCustomerDetail();
+}
+function openCustomer(id){ selectedCustomer=id; renderCustomers(); document.getElementById('custDetail').scrollIntoView({behavior:'smooth'}); }
+function closeCustomer(){ selectedCustomer=null; renderCustomers(); }
+function renderCustomerDetail(){
+  var box=document.getElementById('custDetail');
+  if(!selectedCustomer){ box.innerHTML=''; return; }
+  var c=S.customers.filter(function(x){return x.id===selectedCustomer;})[0];
+  if(!c){ box.innerHTML=''; selectedCustomer=null; return; }
+  var due=customerDue(c.id);
+  var bills=S.bills.filter(function(b){return b.customerId===c.id;}).sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+  var pays=S.payments.filter(function(p){return p.customerId===c.id;}).sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+  var reminder='Namaste '+c.name+' ji 🙏\n'+(S.shopName||'Meri Dukaan')+' par aapka '+money(due)+' baki hai.\nJab time mile to lete aaiyega. Dhanyavaad!';
+  var h='<div class="formpanel" style="margin-top:14px">'
+    +'<div style="display:flex;align-items:center;gap:12px"><span class="avatar" style="width:52px;height:52px;font-size:18px">'+esc(initials(c.name))+'</span>'
+    +'<div class="grow"><b style="font-size:19px;font-family:Georgia,serif">'+esc(c.name)+'</b>'+(c.phone?'<br><span class="sub">'+esc(c.phone)+'</span>':'')+'</div>'
+    +'<button class="xbtn" onclick="closeCustomer()">✕</button></div>'
+    +'<div style="margin-top:12px;font-weight:800;font-size:16px;color:'+(due>0?'var(--red)':'var(--green)')+'">'
+    +(due>0? esc(c.name)+' ko '+money(due)+' dena baki hai' : 'Hisab barabar hai ✅')+'</div>'
+    +'<div class="twocol" style="margin-top:12px"><button class="btn btn-small" style="flex:1" onclick="togglePanel(\'payPanel\')">💰 Paisa Liya</button>'
+    +(due>0? '<a class="btn-outline btn-small" style="flex:1;text-align:center;text-decoration:none" href="'+waLink(c.phone,reminder)+'">💬 Yaad Dilao</a>' : '<button class="btn-outline btn-small" style="flex:1" disabled>Yaad Dilao</button>')
+    +'</div>'
+    +'<div id="payPanel" class="hidden" style="margin-top:10px">'
+    +'<label>Kitne diye? ₹ *</label><input id="payAmt" type="number" inputmode="decimal" placeholder="Jaise: 100">'
+    +'<div class="chiprow"><button class="chip on" id="payChipCash" onclick="setPayMode(\'cash\')">Cash</button><button class="chip" id="payChipUpi" onclick="setPayMode(\'upi\')">UPI</button></div>'
+    +'<label>Note (chahe to)</label><input id="payNote" placeholder="Jaise: aadha paisa diya">'
+    +'<button class="btn" onclick="addPayment(\''+c.id+'\')">Mil gaya ✅</button>'
+    +'<div class="msg" id="payMsg"></div></div>'
+    +'</div>';
+  h+='<h2 style="margin-top:18px">Udhari wale Bill</h2>';
+  h+= bills.length? bills.map(billRowHtml).join('') : '<span class="sub">Is grahak ka koi bill nahi hai.</span>';
+  h+='<h2>Paisa Mila</h2>';
+  h+= pays.length? pays.map(function(p){
+      return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:11px 14px"><span style="color:var(--green);font-size:18px">↓</span><span class="grow"><b>'+money(p.amount)+'</b><br><span class="sub">'+fmtDate(dayStr(p.date))+' • '+(p.mode==='upi'?'UPI':'Cash')+(p.note?' • '+esc(p.note):'')+'</span></span><button class="xbtn" onclick="deletePayment(\''+p.id+'\')" title="Delete">🗑</button></div>';
+    }).join('') : '<span class="sub">Abhi is grahak se koi paisa udhari me nahi mila.</span>';
+  if(due<=0){
+    h+='<button class="btn-outline" style="color:var(--red);border-color:var(--red);margin-top:16px" onclick="deleteCustomer(\''+c.id+'\')">Grahak delete karo</button>';
+  }
+  box.innerHTML=h;
+}
+var payMode='cash';
+function setPayMode(m){
+  payMode=m;
+  document.getElementById('payChipCash').classList.toggle('on',m==='cash');
+  document.getElementById('payChipUpi').classList.toggle('on',m==='upi');
+}
+function addPayment(cid){
+  var amt=num(document.getElementById('payAmt').value);
+  var m=document.getElementById('payMsg');
+  if(amt<=0){ m.textContent='Sahi rakam likho'; m.className='msg err'; return; }
+  S.payments.unshift({id:newId(),customerId:cid,amount:amt,mode:payMode,note:document.getElementById('payNote').value.trim(),date:new Date().toISOString()});
+  save(); renderAll();
+  // detail dobara kholo (payment ke baad panel band ho jayega, sahi hai)
+  var mm=document.getElementById('payMsg');
+}
+function deletePayment(id){
+  S.payments=S.payments.filter(function(p){return p.id!==id;});
+  save(); renderAll();
+}
+function deleteCustomer(id){
+  S.customers=S.customers.filter(function(c){return c.id!==id;});
+  selectedCustomer=null;
+  save(); renderAll();
+}
+function addCustomerForm(){
+  var name=document.getElementById('cfName').value.trim();
+  var m=document.getElementById('cfMsg');
+  if(!name){ m.textContent='Naam likhna zaroori hai'; m.className='msg err'; return; }
+  findOrCreateCustomer(name,document.getElementById('cfPhone').value);
+  save(); renderAll();
+  document.getElementById('cfName').value=''; document.getElementById('cfPhone').value='';
+  document.getElementById('custFormPanel').classList.add('hidden');
+  m.textContent='Grahak jud gaya ✅'; m.className='msg ok';
+}
+
+// ---------- REPORT ----------
+function setReportDay(offset){
+  var d=new Date(); d.setDate(d.getDate()+offset);
+  document.getElementById('reportDate').value=dayStr(d);
+  renderReport();
+}
+function renderReport(){
+  var ds=document.getElementById('reportDate').value||todayStr();
+  var r=reportFor(ds);
+  var isToday = ds===todayStr();
+  document.getElementById('chipToday').classList.toggle('on',isToday);
+  document.getElementById('chipYest').classList.toggle('on', ds===dayStr(new Date(Date.now()-86400000)));
+  var h='<div class="dark"><div class="lbl">'+(isToday?'AAJ':fmtDate(ds).toUpperCase())+' KI SALE</div>'
+    +'<div class="big">'+money(r.sales)+'</div>'
+    +'<div class="small">'+r.count+' bill • Profit '+money(r.profit)+'</div></div>'
+    +'<div class="row" style="margin-top:12px">'
+    +'<div class="stat"><div class="lbl">CASH MILA</div><div class="val" style="color:var(--green)">'+money(r.cashIn)+'</div></div>'
+    +'<div class="stat"><div class="lbl">UPI MILA</div><div class="val" style="color:var(--brand-dark)">'+money(r.upiIn)+'</div></div></div>'
+    +'<div class="row" style="margin-top:12px">'
+    +'<div class="stat"><div class="lbl">NAYI UDHARI</div><div class="val" style="color:'+(r.udhariGiven>0?'var(--red)':'var(--ink)')+'">'+money(r.udhariGiven)+'</div><div class="sub2">Aaj baki diya</div></div>'
+    +'<div class="stat"><div class="lbl">UDHARI WAPAS MILI</div><div class="val" style="color:var(--green)">'+money(r.collected)+'</div><div class="sub2">Purana baki aaya</div></div></div>';
+  document.getElementById('reportBody').innerHTML=h;
+  // 7 din bars
+  var days=[]; var max=0;
+  for(var i=6;i>=0;i--){
+    var d=new Date(); d.setDate(d.getDate()-i);
+    var ds2=dayStr(d); var rr=reportFor(ds2);
+    days.push({ds:ds2,sales:rr.sales}); if(rr.sales>max) max=rr.sales;
+  }
+  document.getElementById('weekBars').innerHTML=days.map(function(x){
+    var pct=max>0? Math.round(x.sales/max*100):0;
+    return '<div class="barwrap'+(x.ds===ds?' sel':'')+'" onclick="document.getElementById(\'reportDate\').value=\''+x.ds+'\';renderReport()">'
+      +'<span class="d">'+fmtDate(x.ds).split(' ').slice(0,2).join(' ')+'</span>'
+      +'<span class="bar"><i style="width:'+Math.max(pct,x.sales>0?4:0)+'%"></i></span>'
+      +'<span class="a">'+money(x.sales)+'</span></div>';
+  }).join('');
+  document.getElementById('topTitle').textContent=(isToday?'Aaj':'Us din')+' sabse zyada kya bika?';
+  document.getElementById('topItems').innerHTML=r.topList.length? r.topList.slice(0,5).map(function(it,idx){
+    return '<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px"><b style="font-family:Georgia,serif;font-size:18px;color:var(--accent)">'+(idx+1)+'</b><span class="grow"><b>'+esc(it.name)+'</b><br><span class="sub">'+qtyText(it.qty)+' bika • Profit '+money(it.profit)+'</span></span><b style="color:var(--brand-dark)">'+money(it.amount)+'</b></div>';
+  }).join('') : '<div class="card"><span class="sub">'+(isToday?'Aaj':'Us din')+' koi sale nahi hui.<br>Bill banao, yahan apne-aap dikhega.</span></div>';
+}
+
+// ---------- SETTINGS & DEMO ----------
+function saveSettings(){
+  S.shopName=document.getElementById('setShop').value.trim()||'Meri Dukaan';
+  S.upiId=document.getElementById('setUpi').value.trim();
+  save(); renderAll();
+  var m=document.getElementById('setMsg'); m.textContent='Save ho gaya ✅'; m.className='msg ok';
+}
+function loadDemo(){
+  // Reel wala example: ₹367 bill, ₹500 diye => ₹133 wapas (Cash)
+  var demoItems=[{productId:'demo-reel',name:'Kirana saaman (Reel wala example)',qty:1,sellPrice:367,buyPrice:300}];
+  var b1={id:newId(),billNo:S.nextBillNo++,customerId:null,customerName:'',customerPhone:'',items:demoItems,discount:0,tendered:500,paid:367,mode:'cash',date:new Date().toISOString()};
+  S.bills.unshift(b1);
+  // Ek udhari bill: Ramesh
+  var cust=findOrCreateCustomer('Ramesh Kumar','9876543210');
+  var demoItems2=[{productId:'demo-udhari',name:'Ghar ka saaman (Udhari)',qty:1,sellPrice:240,buyPrice:200}];
+  var b2={id:newId(),billNo:S.nextBillNo++,customerId:cust.id,customerName:cust.name,customerPhone:cust.phone,items:demoItems2,discount:0,tendered:0,paid:0,mode:'udhari',date:new Date().toISOString()};
+  S.bills.unshift(b2);
+  save(); renderAll();
+  showBill(b1.id);
+}
+
+// ---------- init ----------
+function renderAll(){
+  renderHome();
+  renderBillItems();
+  renderBillList();
+  renderStock();
+  renderCustomers();
+  renderReport();
+}
+load();
+document.getElementById('setShop').value=S.shopName;
+document.getElementById('setUpi').value=S.upiId;
+document.getElementById('reportDate').value=todayStr();
+renderAll();
+</script>
+</body>
+</html>
