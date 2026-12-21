@@ -122,14 +122,8 @@ Widget statCard({
 class BillTile extends StatelessWidget {
   final Bill bill;
   final ShopStore store;
-  final VoidCallback? onDeleted;
 
-  const BillTile({
-    super.key,
-    required this.bill,
-    required this.store,
-    this.onDeleted,
-  });
+  const BillTile({super.key, required this.bill, required this.store});
 
   @override
   Widget build(BuildContext context) {
@@ -351,9 +345,9 @@ void showBillDetail(BuildContext context, Bill bill, ShopStore store) {
                   ),
                 );
                 if (ok == true) {
+                  // store.notifyListeners() se saari screenen apne-aap refresh hongi
                   await store.deleteBill(bill.id);
                   if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                  onDeleted?.call();
                 }
               },
               icon: const Icon(Icons.delete_outline, color: kRed),
